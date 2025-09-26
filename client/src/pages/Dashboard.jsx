@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthProvider'
 import TaskList from '../components/TaskList'
 import TaskForm from '../components/TaskForm'
 import { useState } from 'react'
+import { FiLogOut } from 'react-icons/fi'
 
 export default function Dashboard() {
   const { user, logout } = useAuth()
@@ -15,7 +16,7 @@ export default function Dashboard() {
           <div className="text-sm text-gray-600">Welcome, {user?.username || 'user'}!</div>
         </div>
         <div>
-          <button onClick={logout} className="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded">Logout</button>
+          <button onClick={logout} className="flex items-center gap-2 text-sm text-red-600 hover:underline"><FiLogOut /> Logout</button>
         </div>
       </div>
 

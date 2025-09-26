@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import api from '../services/api'
 import { Link } from 'react-router-dom'
+import { FiTrash2, FiChevronLeft, FiChevronRight } from 'react-icons/fi'
 
 export default function TaskList({ refreshKey = 0 }) {
   const [page, setPage] = useState(1)
@@ -59,13 +60,13 @@ export default function TaskList({ refreshKey = 0 }) {
 
       <ul className="space-y-3">
         {tasks.map(t => (
-          <li key={t._id} className={`p-4 rounded-lg shadow-sm border ${t.priority === 'high' ? 'border-red-300' : t.priority === 'medium' ? 'border-yellow-300' : 'border-green-300'} bg-white`}> 
+          <li key={t._id} className={`p-4 rounded-lg shadow-sm border ${t.priority === 'high' ? 'border-red-500' : t.priority === 'medium' ? 'border-yellow-400' : 'border-green-500'} ${t.status === 'completed' ? 'bg-green-50 border-green-300' : 'bg-white'}`}>
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
               <div className="flex items-start gap-4 flex-1">
                 <div className="flex-1">
                   <div className="flex items-center gap-3">
-                    <Link to={`/tasks/${t._id}`} className="text-lg font-semibold hover:underline">{t.title}</Link>
-                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${t.priority === 'high' ? 'bg-red-200 text-red-800' : t.priority === 'medium' ? 'bg-yellow-200 text-yellow-800' : 'bg-green-200 text-green-800'}`}>
+                    <Link to={`/tasks/${t._id}`} className={`text-lg font-semibold hover:underline ${t.status === 'completed' ? 'line-through text-gray-500' : ''}`}>{t.title}</Link>
+                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${t.priority === 'high' ? 'bg-red-600 text-white' : t.priority === 'medium' ? 'bg-yellow-400 text-yellow-900' : 'bg-green-600 text-white'} ${t.status === 'completed' ? 'opacity-80' : ''}`}>
                       {t.priority}
                     </span>
                   </div>
@@ -80,11 +81,11 @@ export default function TaskList({ refreshKey = 0 }) {
 
               <div className="flex items-center gap-3">
                 <div className="text-sm">
-                  <span className={`px-2 py-1 rounded ${t.status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                  <span className={`px-2 py-1 rounded ${t.status === 'completed' ? 'bg-green-600 text-white' : 'bg-yellow-400 text-yellow-900'}`}>
                     {t.status}
                   </span>
                 </div>
-                <button onClick={async (e) => { e.preventDefault(); const ok = window.confirm('Delete this task?'); if (!ok) return; try { setDeletingId(t._id); await api.delete(`/api/tasks/${t._id}`); fetch(); } catch (err) { console.error('Delete failed', err); setError(err.response?.data?.message || err.message); } finally { setDeletingId(null); } }} disabled={deletingId === t._id} className="text-sm text-red-600 px-3 py-1 border rounded hover:bg-red-50">{deletingId === t._id ? 'Deleting...' : 'Delete'}</button>
+                <button onClick={async (e) => { e.preventDefault(); const ok = window.confirm('Delete this task?'); if (!ok) return; try { setDeletingId(t._id); await api.delete(`/api/tasks/${t._id}`); fetch(); } catch (err) { console.error('Delete failed', err); setError(err.response?.data?.message || err.message); } finally { setDeletingId(null); } }} disabled={deletingId === t._id} className="flex items-center gap-2 text-sm text-red-600 px-3 py-1 border rounded hover:bg-red-50">{deletingId === t._id ? 'Deleting...' : <><FiTrash2 /> Delete</>}</button>
               </div>
             </div>
           </li>
@@ -92,9 +93,9 @@ export default function TaskList({ refreshKey = 0 }) {
       </ul>
 
       <div className="flex items-center justify-between gap-2 mt-6">
-        <button onClick={() => setPage(p => Math.max(1, p-1))} disabled={page===1} className="px-3 py-1 bg-gray-100 rounded hover:bg-gray-200">Prev</button>
+  <button onClick={() => setPage(p => Math.max(1, p-1))} disabled={page===1} className="px-3 py-1 bg-gray-100 rounded hover:bg-gray-200 flex items-center gap-2"><FiChevronLeft /> Prev</button>
         <div className="text-sm text-gray-600">Showing {tasks.length} of {total}</div>
-        <button onClick={() => setPage(p => Math.min(lastPage, p+1))} disabled={page===lastPage} className="px-3 py-1 bg-gray-100 rounded hover:bg-gray-200">Next</button>
+  <button onClick={() => setPage(p => Math.min(lastPage, p+1))} disabled={page===lastPage} className="px-3 py-1 bg-gray-100 rounded hover:bg-gray-200 flex items-center gap-2">Next <FiChevronRight /></button>
       </div>
     </div>
   )

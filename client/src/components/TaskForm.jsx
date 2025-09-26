@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react'
+import { FiSave, FiX } from 'react-icons/fi'
 import api from '../services/api'
 
 function isoToLocalInput(iso) {
@@ -77,7 +78,7 @@ export default function TaskForm({ taskId = null, initial = null, onSuccess = ()
   return (
     <form onSubmit={submit} className="mb-4">
       <div className="flex flex-col gap-3">
-  <input ref={titleRef} required className="border rounded px-3 py-2 focus:ring-2 focus:ring-indigo-100" placeholder="Title" value={title} onChange={e=>setTitle(e.target.value)} />
+  <input ref={titleRef} required className="border rounded px-3 py-2 focus:ring-4 focus:ring-indigo-400" placeholder="Title" value={title} onChange={e=>setTitle(e.target.value)} />
         <textarea className="border rounded px-3 py-2 h-28 resize-y" placeholder="Description" value={description} onChange={e=>setDescription(e.target.value)} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <input type="datetime-local" className="border rounded px-3 py-2" value={dueDate} onChange={e=>setDueDate(e.target.value)} />
@@ -89,12 +90,12 @@ export default function TaskForm({ taskId = null, initial = null, onSuccess = ()
         </div>
         {error && <div className="text-red-600">{error}</div>}
         <div className="flex gap-2 mt-2">
-          <button type="submit" disabled={loading} className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded shadow">{taskId ? 'Save' : 'Create'}</button>
-          <button type="button" onClick={onCancel} className="bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded">Cancel</button>
+          <button type="submit" disabled={loading} className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded shadow flex items-center gap-2">{taskId ? <><FiSave /> Save</> : <><FiSave /> Create</>}</button>
+          <button type="button" onClick={onCancel} className="bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded flex items-center gap-2"><FiX /> Cancel</button>
         </div>
       </div>
       {toast && (
-        <div className="fixed bottom-6 right-6 bg-indigo-600 text-white px-4 py-2 rounded shadow-lg">{toast}</div>
+        <div className="fixed bottom-6 right-6 bg-indigo-700 text-white px-4 py-2 rounded shadow-lg">{toast}</div>
       )}
     </form>
   )

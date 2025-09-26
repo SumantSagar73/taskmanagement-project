@@ -47,7 +47,7 @@ export default function TaskDetails() {
         <div className="lg:col-span-1">
           <div className="bg-white rounded-xl shadow p-4 sticky top-20">
             <h2 className="font-semibold mb-2">Edit Task</h2>
-            <TaskForm taskId={id} initial={task} onSuccess={onSuccess} onCancel={() => navigate('/dashboard')} />
+            <TaskForm taskId={id} initial={task} onSuccess={onSuccess} onCancel={() => navigate('/tasks')} />
           </div>
         </div>
         <div className="lg:col-span-2">

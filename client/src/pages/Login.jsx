@@ -1,8 +1,12 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthProvider'
+import { useNavigate } from 'react-router-dom'
+import { FiLogIn } from 'react-icons/fi'
 
 export default function Login() {
   const { login } = useAuth()
+  const { token } = useAuth()
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [msg, setMsg] = useState('')
@@ -16,6 +20,10 @@ export default function Login() {
     }
   }
 
+  useEffect(() => {
+    if (token) navigate('/tasks')
+  }, [token, navigate])
+
   return (
     <div className="max-w-md mx-auto">
       <div className="bg-white shadow-lg rounded-xl p-8">
@@ -24,7 +32,7 @@ export default function Login() {
         <form onSubmit={submit} className="flex flex-col gap-3">
           <input required className="border rounded px-3 py-2 focus:ring-2 focus:ring-blue-200" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)} />
           <input required className="border rounded px-3 py-2 focus:ring-2 focus:ring-blue-200" placeholder="Password" type="password" value={password} onChange={e=>setPassword(e.target.value)} />
-          <button className="bg-blue-600 hover:bg-blue-700 transition text-white p-2 rounded mt-2">Login</button>
+          <button className="bg-indigo-600 hover:bg-indigo-700 transition text-white p-2 rounded mt-2 flex items-center justify-center gap-2"><FiLogIn /> Login</button>
           {msg && <p className="text-sm mt-2 text-red-600">{msg}</p>}
         </form>
       </div>
