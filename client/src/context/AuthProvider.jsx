@@ -17,7 +17,7 @@ export default function AuthProvider({ children }) {
       // Optionally decode token or fetch profile
       try {
         const payload = JSON.parse(atob(token.split('.')[1]))
-        setUser({ id: payload.id, username: payload.username, email: payload.email })
+        setUser({ id: payload.id, username: payload.username, email: payload.email, role: payload.role })
       } catch (e) {
         setUser(null)
       }

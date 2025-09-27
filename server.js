@@ -23,6 +23,8 @@ connectDB(MONGO_URI).catch(err => {
 // Routes
 app.use('/api/tasks', require('./routes/taskRoutes'));
 app.use('/auth', require('./routes/authRoutes'));
+// Admin routes
+app.use('/api/admin', require('./routes/adminRoutes'));
 
 // Error middleware
 app.use(require('./middleware/errorMiddleware'));

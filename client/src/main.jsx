@@ -7,6 +7,7 @@ import Login from './pages/Login'
 import Signup from './pages/Signup'
 import Dashboard from './pages/Dashboard'
 import TaskDetails from './pages/TaskDetails'
+import AdminUsers from './pages/AdminUsers'
 import './index.css'
 
 const router = createBrowserRouter([
@@ -19,6 +20,7 @@ const router = createBrowserRouter([
       { path: 'signup', element: <Signup /> },
       { path: 'tasks', element: <RequireAuth><Dashboard /></RequireAuth> },
       { path: 'tasks/:id', element: <RequireAuth><TaskDetails /></RequireAuth> }
+      ,{ path: 'admin/users', element: <RequireAuth><AdminUsers /></RequireAuth> }
     ]
   }
 ], { future: { v7_startTransition: true } })

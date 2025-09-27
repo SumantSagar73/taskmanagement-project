@@ -3,18 +3,34 @@ import { useParams } from 'react-router-dom'
 import api from '../services/api'
 import TaskForm from '../components/TaskForm'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthProvider'
 
 export default function TaskDetails() {
   const { id } = useParams()
   const [task, setTask] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [users, setUsers] = useState([])
+  const [assigning, setAssigning] = useState(false)
+  const [selectedUser, setSelectedUser] = useState('')
   const navigate = useNavigate()
+  const { user } = useAuth()
 
   useEffect(() => {
     fetch()
+    // fetch users for assign dropdown if admin
+    if (user?.role === 'admin') fetchUsers()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id])
+
+  async function fetchUsers() {
+    try {
+      const res = await api.get('/api/admin/users')
+      setUsers(res.data.users || [])
+    } catch (err) {
+      // ignore
+    }
+  }
 
   async function fetch() {
     setLoading(true)
@@ -55,9 +71,30 @@ export default function TaskDetails() {
             <div className="text-sm text-muted mb-4">Due: {task.dueDate ? new Date(task.dueDate).toLocaleString() : '—'}</div>
             <div className="mb-2"><strong>Status:</strong> {task.status}</div>
             <div className="mb-2"><strong>Priority:</strong> {task.priority}</div>
+            <div className="mb-2"><strong>Assigned to:</strong> {task.assignedUser ? (task.assignedUser.username || task.assignedUser.email) : 'Unassigned'}</div>
             <div className="mb-2"><strong>Description:</strong>
               <div className="mt-1 whitespace-pre-wrap">{task.description || '—'}</div>
             </div>
+            {user?.role === 'admin' && (
+              <div className="mt-4 p-4 border rounded">
+                <h3 className="font-semibold mb-2">Assign Task</h3>
+                <div className="flex items-center gap-2">
+                  <select value={selectedUser} onChange={e => setSelectedUser(e.target.value)} className="border px-2 py-1">
+                    <option value="">-- Select user --</option>
+                    {users.map(u => <option key={u._id} value={u._id}>{u.username} ({u.email})</option>)}
+                  </select>
+                  <button disabled={!selectedUser || assigning} onClick={async () => {
+                    setAssigning(true)
+                    try {
+                      await api.patch(`/api/admin/tasks/${id}/assign`, { userId: selectedUser })
+                      fetch()
+                    } catch (err) {
+                      setError(err.response?.data?.message || err.message)
+                    } finally { setAssigning(false) }
+                  }} className="px-3 py-1 border rounded bg-card hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50">Assign</button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

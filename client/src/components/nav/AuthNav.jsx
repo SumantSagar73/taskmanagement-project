@@ -7,7 +7,7 @@ import { useTheme } from '../../context/ThemeProvider'
 import { FiSun, FiMoon } from 'react-icons/fi'
 
 export default function AuthNav() {
-  const { logout } = useAuth()
+  const { logout, user } = useAuth()
   const { theme, toggle } = useTheme()
 
   return (
@@ -20,6 +20,12 @@ export default function AuthNav() {
         <NavLink to="/tasks" className={({isActive}) => `flex items-center gap-2 text-lg px-4 py-2 rounded ${isActive ? 'bg-primary/10 text-primary font-semibold' : 'text-muted hover:text-text'}`}>
           <FiGrid /> <span>Dashboard</span>
         </NavLink>
+
+        {user?.role === 'admin' && (
+          <NavLink to="/admin/users" className={({isActive}) => `flex items-center gap-2 text-lg px-4 py-2 rounded ${isActive ? 'bg-primary/10 text-primary font-semibold' : 'text-muted hover:text-text'}`}>
+            <span>Admin</span>
+          </NavLink>
+        )}
 
         <button onClick={logout} className="flex items-center gap-2 text-base text-red-600 px-3 py-1 rounded hover:bg-red-50">
           <FiLogOut /> <span>Logout</span>

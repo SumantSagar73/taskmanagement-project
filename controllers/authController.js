@@ -2,7 +2,7 @@ const User = require('../models/userModel');
 const jwt = require('jsonwebtoken');
 
 function generateToken(user) {
-  const payload = { id: user._id, email: user.email, username: user.username };
+  const payload = { id: user._id, email: user.email, username: user.username, role: user.role };
   return jwt.sign(payload, process.env.JWT_SECRET || 'changeme', { expiresIn: '7d' });
 }
 
@@ -13,7 +13,7 @@ exports.signup = async (req, res, next) => {
     if (existing) return res.status(400).json({ message: 'Email already in use' });
     const user = await User.create({ username, email, password });
     const token = generateToken(user);
-    res.status(201).json({ token, user: { id: user._id, username: user.username, email: user.email } });
+  res.status(201).json({ token, user: { id: user._id, username: user.username, email: user.email, role: user.role } });
   } catch (err) {
     next(err);
   }
@@ -27,7 +27,7 @@ exports.login = async (req, res, next) => {
     const match = await user.comparePassword(password);
     if (!match) return res.status(400).json({ message: 'Invalid credentials' });
     const token = generateToken(user);
-    res.json({ token, user: { id: user._id, username: user.username, email: user.email } });
+  res.json({ token, user: { id: user._id, username: user.username, email: user.email, role: user.role } });
   } catch (err) {
     next(err);
   }

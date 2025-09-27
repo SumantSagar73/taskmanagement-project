@@ -5,7 +5,6 @@ import api from '../services/api'
 function isoToLocalInput(iso) {
   if (!iso) return ''
   const d = new Date(iso)
-  // produce "YYYY-MM-DDTHH:MM" for datetime-local
   const pad = n => String(n).padStart(2, '0')
   const YYYY = d.getFullYear()
   const MM = pad(d.getMonth() + 1)
@@ -17,7 +16,6 @@ function isoToLocalInput(iso) {
 
 function localInputToIso(val) {
   if (!val) return null
-  // treat as local time
   const d = new Date(val)
   return d.toISOString()
 }
@@ -33,7 +31,6 @@ export default function TaskForm({ taskId = null, initial = null, onSuccess = ()
   const titleRef = useRef(null)
 
   useEffect(() => {
-    // update when initial changes (for edit flows)
     setTitle(initial?.title || '')
     setDescription(initial?.description || '')
     setDueDate(initial?.dueDate ? isoToLocalInput(initial.dueDate) : '')
@@ -56,16 +53,14 @@ export default function TaskForm({ taskId = null, initial = null, onSuccess = ()
         res = await api.put(`/api/tasks/${taskId}`, payload)
       } else {
         res = await api.post('/api/tasks', payload)
-        // clear fields after successful create so user can add another
-  setTitle('')
-  setDescription('')
-  setDueDate('')
-  setPriority('low')
-  // show confirmation toast briefly
-  setToast('Task created')
-  setTimeout(() => setToast(''), 2500)
-  // autofocus title for rapid entry
-  try { titleRef.current?.focus() } catch (e) {}
+        // clear fields after successful create
+        setTitle('')
+        setDescription('')
+        setDueDate('')
+        setPriority('low')
+        setToast('Task created')
+        setTimeout(() => setToast(''), 2500)
+        try { titleRef.current?.focus() } catch (e) {}
       }
       onSuccess(res.data)
     } catch (err) {
@@ -77,28 +72,40 @@ export default function TaskForm({ taskId = null, initial = null, onSuccess = ()
 
   return (
     <form onSubmit={submit} className="mb-4">
-      <div className="flex flex-col gap-3">
-  <input ref={titleRef} required className="border rounded px-3 py-2 focus:ring-4 focus:ring-indigo-400 bg-card text-text" placeholder="Title" value={title} onChange={e=>setTitle(e.target.value)} />
-    <textarea className="border rounded px-3 py-2 h-28 resize-y bg-card text-text" placeholder="Description" value={description} onChange={e=>setDescription(e.target.value)} />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="space-y-4">
+        <div>
+          <label className="block text-sm font-medium mb-1">Title</label>
+          <input ref={titleRef} required className="w-full border rounded px-3 py-2 focus:ring-4 focus:ring-indigo-400 bg-card text-text" placeholder="Title" value={title} onChange={e=>setTitle(e.target.value)} />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium mb-1">Description</label>
+          <textarea className="w-full border rounded px-3 py-2 h-28 resize-y bg-card text-text" placeholder="Description" value={description} onChange={e=>setDescription(e.target.value)} />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-end">
           <div>
+            <label className="block text-sm font-medium mb-1">Due date & time</label>
             <input
               type="datetime-local"
               className="w-full border rounded px-3 py-3 bg-card text-text text-sm md:text-base"
               value={dueDate}
               onChange={e=>setDueDate(e.target.value)}
             />
-            {/* human-readable preview so full date/time is always visible */}
             {dueDate && (
               <div className="text-sm text-muted mt-1">Due: {new Date(dueDate).toLocaleString()}</div>
             )}
           </div>
-          <select className="border rounded px-3 py-2 bg-card text-text" value={priority} onChange={e=>setPriority(e.target.value)}>
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-          </select>
+          <div>
+            <label className="block text-sm font-medium mb-1">Priority</label>
+            <select className="w-full border rounded px-3 py-2 bg-card text-text" value={priority} onChange={e=>setPriority(e.target.value)}>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
         </div>
+
         {error && <div className="text-red-600">{error}</div>}
         <div className="flex gap-2 mt-2">
           <button type="submit" disabled={loading} className="bg-primary hover:opacity-90 text-white px-4 py-2 rounded shadow flex items-center gap-2">{taskId ? <><FiSave /> Save</> : <><FiSave /> Create</>}</button>

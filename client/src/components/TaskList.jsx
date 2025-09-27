@@ -112,6 +112,7 @@ export default function TaskList({ refreshKey = 0 }) {
                     </span>
                   </div>
                   <div className="text-sm text-muted mt-1">Due: {t.dueDate ? new Date(t.dueDate).toLocaleString() : '—'}</div>
+                  <div className="text-sm text-muted mt-1">Assigned to: {t.assignedUser ? (t.assignedUser.username || t.assignedUser.email) : 'Unassigned'}</div>
                 </div>
 
                 <div className="flex flex-col gap-2">
@@ -172,9 +173,9 @@ export default function TaskList({ refreshKey = 0 }) {
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="flex flex-col gap-2">
-                  <button onClick={() => setEditingId(t._id)} className="flex items-center gap-2 text-sm px-3 py-1 border rounded hover:bg-gray-50"><FiEdit /> Edit</button>
-                  <button onClick={async (e) => { e.preventDefault(); const ok = window.confirm('Delete this task?'); if (!ok) return; try { setDeletingId(t._id); await api.delete(`/api/tasks/${t._id}`); fetch(); } catch (err) { console.error('Delete failed', err); setError(err.response?.data?.message || err.message); } finally { setDeletingId(null); } }} disabled={deletingId === t._id} className="flex items-center gap-2 text-sm text-red-600 px-3 py-1 border rounded hover:bg-red-50">{deletingId === t._id ? 'Deleting...' : <><FiTrash2 /> Delete</>}</button>
+                  <div className="flex flex-col gap-2">
+                  <button onClick={() => setEditingId(t._id)} className="flex items-center gap-2 text-sm px-3 py-1 border rounded hover:bg-gray-50 dark:hover:bg-gray-700 dark:text-white"><FiEdit /> Edit</button>
+                  <button onClick={async (e) => { e.preventDefault(); const ok = window.confirm('Delete this task?'); if (!ok) return; try { setDeletingId(t._id); await api.delete(`/api/tasks/${t._id}`); fetch(); } catch (err) { console.error('Delete failed', err); setError(err.response?.data?.message || err.message); } finally { setDeletingId(null); } }} disabled={deletingId === t._id} className="flex items-center gap-2 text-sm text-red-600 px-3 py-1 border rounded hover:bg-red-50 dark:hover:bg-red-700 dark:text-red-300">{deletingId === t._id ? 'Deleting...' : <><FiTrash2 /> Delete</>}</button>
                 </div>
               </div>
             </div>
