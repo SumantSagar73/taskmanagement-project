@@ -18,10 +18,10 @@ export default function TaskDetails() {
 
   useEffect(() => {
     fetch()
-    // fetch users for assign dropdown if admin
+    // fetch users for assign dropdown if admin; re-run when user role changes
     if (user?.role === 'admin') fetchUsers()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id])
+  }, [id, user?.role])
 
   async function fetchUsers() {
     try {
@@ -38,6 +38,8 @@ export default function TaskDetails() {
     try {
       const res = await api.get(`/api/tasks/${id}`)
       setTask(res.data)
+      // if task already has assignedUser, preselect in the assign dropdown
+      try { setSelectedUser(res.data.assignedUser ? (res.data.assignedUser._id || res.data.assignedUser) : '') } catch (e) { setSelectedUser('') }
     } catch (err) {
       setError(err.response?.data?.message || err.message)
     } finally {
