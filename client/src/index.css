@@ -4,3 +4,39 @@
 
 html, body, #root { height: 100%; }
 body { font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial }
+
+:root {
+	--color-bg: #f7f7f7; /* light background */
+	--color-text: #111111; /* light text */
+	--color-primary: #4f46e5; /* light primary */
+	--color-card: #ffffff;
+	--color-muted: #6b7280;
+}
+
+.dark {
+	--color-bg: #1f2937; /* dark background */
+	--color-text: #f9fafb; /* dark text */
+	--color-primary: #8b5cf6; /* dark primary */
+	--color-card: #111827;
+	--color-muted: #9ca3af;
+}
+
+body { background-color: var(--color-bg); color: var(--color-text); }
+
+/* Animations */
+.fade-in { animation: fadeIn 320ms ease forwards }
+.float { animation: float 4s ease-in-out infinite }
+
+@keyframes fadeIn {
+	from { opacity: 0; transform: translateY(6px) }
+	to { opacity: 1; transform: translateY(0) }
+}
+
+@keyframes float {
+	0% { transform: translateY(0) }
+	50% { transform: translateY(-6px) }
+	100% { transform: translateY(0) }
+}
+
+/* subtle page-wide transition */
+* { transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease }

@@ -69,7 +69,7 @@ exports.updateTask = async (req, res, next) => {
 exports.updateStatus = async (req, res, next) => {
   try {
     const { status } = req.body;
-    if (!['pending', 'completed'].includes(status)) return res.status(400).json({ message: 'Invalid status' });
+  if (!['pending', 'on-hold', 'completed'].includes(status)) return res.status(400).json({ message: 'Invalid status' });
     const task = await Task.findById(req.params.id);
     if (!task) return res.status(404).json({ message: 'Task not found' });
     if (!ensureOwnership(task, req.user.id)) return res.status(403).json({ message: 'Forbidden' });

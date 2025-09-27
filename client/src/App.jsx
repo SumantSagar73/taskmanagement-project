@@ -1,12 +1,16 @@
 import React from 'react'
-import { Routes, Route, Link, Outlet, Navigate } from 'react-router-dom'
-import { FiLogOut, FiGrid } from 'react-icons/fi'
+import { NavLink, Outlet, Navigate, Link } from 'react-router-dom'
+import { FiLogOut, FiGrid, FiSun, FiMoon } from 'react-icons/fi'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import Dashboard from './pages/Dashboard'
 import TaskDetails from './pages/TaskDetails'
+import Logo from './components/Logo'
+import PublicNav from './components/nav/PublicNav'
+import AuthNav from './components/nav/AuthNav'
 import AuthProvider, { useAuth } from './context/AuthProvider'
+import ThemeProvider, { useTheme } from './context/ThemeProvider'
 
 export function RequireAuth({ children }) {
   const { token } = useAuth()
@@ -14,51 +18,36 @@ export function RequireAuth({ children }) {
   return children
 }
 
-export default function App() {
+export default function AppLayout() {
   return (
     <AuthProvider>
-      <Shell />
+      <ThemeProvider>
+        <Shell />
+      </ThemeProvider>
     </AuthProvider>
   )
 }
 
 function Shell() {
   const { token, logout } = useAuth()
+  const { theme, toggle } = useTheme()
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 text-gray-900">
-      <header className="bg-white/60 backdrop-blur sticky top-0 z-20 shadow-sm">
+    <div className="min-h-screen text-text">
+    <header className="bg-card/80 backdrop-blur sticky top-0 z-20 shadow-sm">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold">TM</div>
-            <div className="text-lg font-semibold">TaskManager</div>
-          </Link>
+            <NavLink to="/" className="flex items-center gap-3">
+              <div className="w-10 h-10">
+                <Logo size={40} />
+              </div>
+              <div className="text-lg font-semibold">TaskManager</div>
+            </NavLink>
 
-          <nav className="flex items-center gap-4">
-            {/* When unauthenticated: show Login / Signup */}
-            {!token && (
-              <>
-                <Link to="/login" className="text-sm text-blue-600 hover:underline">Login</Link>
-                <Link to="/signup" className="text-sm text-green-600 hover:underline">Signup</Link>
-              </>
-            )}
-
-            {/* When authenticated: show Dashboard / Logout */}
-            {token && (
-              <>
-                <Link to="/tasks" className="flex items-center gap-2 text-sm hover:underline">
-                  <FiGrid /> <span>Dashboard</span>
-                </Link>
-                <button onClick={logout} className="flex items-center gap-2 text-sm text-red-600 hover:underline">
-                  <FiLogOut /> <span>Logout</span>
-                </button>
-              </>
-            )}
-          </nav>
+          {token ? <AuthNav /> : <PublicNav />}
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-8">
+      <main className="max-w-6xl mx-auto px-4 py-8 fade-in">
         <Outlet />
       </main>
     </div>
