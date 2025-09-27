@@ -3,8 +3,10 @@ import api from '../services/api'
 import { Link } from 'react-router-dom'
 import { FiTrash2, FiChevronLeft, FiChevronRight, FiEdit, FiCheckCircle, FiClock, FiPause } from 'react-icons/fi'
 import TaskForm from './TaskForm'
+import KanbanBoard from './KanbanBoard'
 
 export default function TaskList({ refreshKey = 0 }) {
+  const [view, setView] = useState('list') // 'list' | 'kanban'
   const [page, setPage] = useState(1)
   const [tasks, setTasks] = useState([])
   const [total, setTotal] = useState(0)
@@ -58,9 +60,18 @@ export default function TaskList({ refreshKey = 0 }) {
     <div>
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-xl font-semibold">Your Tasks</h2>
-        <div className="text-sm text-muted">Page {page} of {lastPage}</div>
+        <div className="flex items-center gap-3">
+          <div className="text-sm text-muted">Page {page} of {lastPage}</div>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setView('list')} className={`px-3 py-1 border rounded ${view==='list'?'bg-gray-100 dark:bg-gray-700':''}`}>List</button>
+            <button onClick={() => setView('kanban')} className={`px-3 py-1 border rounded ${view==='kanban'?'bg-gray-100 dark:bg-gray-700':''}`}>Kanban</button>
+          </div>
+        </div>
       </div>
 
+      {view === 'kanban' ? (
+        <KanbanBoard onRefresh={() => fetch()} />
+      ) : (
       <ul className="space-y-3">
         {tasks.map(t => (
           <li key={t._id} className={`relative p-4 rounded-lg shadow-sm border ${t.priority === 'high' ? 'border-red-500' : t.priority === 'medium' ? 'border-yellow-400' : 'border-green-500'} ${t.status === 'completed' ? 'bg-green-50 border-green-300 dark:bg-green-900 dark:border-green-700' : 'bg-card'} fade-in hover:shadow-md hover:-translate-y-0.5 transition-transform` }>
@@ -170,9 +181,10 @@ export default function TaskList({ refreshKey = 0 }) {
             )}
           </li>
         ))}
-      </ul>
+  </ul>
+  )}
 
-      <div className="flex items-center justify-between gap-2 mt-6">
+  <div className="flex items-center justify-between gap-2 mt-6">
   <button onClick={() => setPage(p => Math.max(1, p-1))} disabled={page===1} className="px-3 py-1 bg-card border rounded hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2 transition"><FiChevronLeft /> Prev</button>
   <div className="text-sm text-muted">Showing {tasks.length} of {total}</div>
   <button onClick={() => setPage(p => Math.min(lastPage, p+1))} disabled={page===lastPage} className="px-3 py-1 bg-card border rounded hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2 transition">Next <FiChevronRight /></button>
